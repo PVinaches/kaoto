@@ -1,18 +1,20 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { screen } from '@testing-library/react';
+import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { renderInDataRouter } from '../test/data-router';
 import { resetTestIndexedDB } from '../test/indexed-db';
 import { Router } from './index';
 
 const CurrentLocation = () => <span data-testid="location">{useLocation().pathname}</span>;
 
 const renderRouter = (path: string) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
+  renderInDataRouter(
+    <>
       <Router />
       <CurrentLocation />
-    </MemoryRouter>,
+    </>,
+    path,
   );
 
 describe('Router', () => {
@@ -34,10 +36,17 @@ describe('Router', () => {
     expect(await screen.findByText('Copyright IBM', { exact: false })).toBeInTheDocument();
   });
 
-  it('renders the config page', async () => {
+  it('renders the settings page', async () => {
+    renderRouter('/settings');
+
+    expect(await screen.findByTestId('settings-page')).toBeInTheDocument();
+  });
+
+  it('redirects the former config path to the settings page', async () => {
     renderRouter('/config');
 
-    expect(await screen.findByTestId('config-page')).toBeInTheDocument();
+    expect(await screen.findByTestId('settings-page')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/settings');
   });
 
   it('renders the workspace', async () => {

@@ -1,13 +1,14 @@
 import { lazy } from 'react';
 
 import { RouteConfigArray } from '../types/routes';
+import SettingsRedirect from './SettingsRedirect';
 import WorkspaceRedirect from './WorkspaceRedirect';
 
 const Dashboard = lazy(() => import('../pages/Dashboard/Dashboard'));
 const NotFound = lazy(() => import('../pages/NotFound/NotFound'));
 const ProjectPage = lazy(() => import('../pages/Project/ProjectPage'));
 const IntegrationShell = lazy(() => import('../pages/Project/IntegrationShell'));
-const ConfigPage = lazy(() => import('../pages/Config/ConfigPage'));
+const SettingsPage = lazy(() => import('../pages/Settings/SettingsPage'));
 
 export const routes: RouteConfigArray = [
   {
@@ -19,8 +20,13 @@ export const routes: RouteConfigArray = [
     element: Dashboard,
   },
   {
+    path: 'settings',
+    element: SettingsPage,
+  },
+  {
+    // The settings used to live here; keep the old path working for bookmarks and links out in the wild
     path: 'config',
-    element: ConfigPage,
+    element: SettingsRedirect,
   },
   {
     path: 'workspace',
