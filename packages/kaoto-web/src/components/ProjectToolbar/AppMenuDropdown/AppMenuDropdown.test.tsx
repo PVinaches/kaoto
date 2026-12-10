@@ -57,7 +57,7 @@ describe('AppMenuDropdown', () => {
     expect(screen.queryByTestId('kaoto-about-modal')).not.toBeInTheDocument();
   });
 
-  it('clicking Settings navigates to /config', async () => {
+  it('clicking Settings navigates to /settings', async () => {
     const user = userEvent.setup();
     renderComponent();
     await user.click(screen.getByRole('button', { name: 'Menu' }));
@@ -65,7 +65,7 @@ describe('AppMenuDropdown', () => {
     expect(settingsItem).not.toHaveAttribute('aria-disabled', 'true');
 
     await user.click(settingsItem);
-    expect(screen.getByTestId('location')).toHaveTextContent('/config');
+    expect(screen.getByTestId('location')).toHaveTextContent('/settings');
   });
 
   it.each([

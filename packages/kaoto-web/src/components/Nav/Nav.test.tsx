@@ -51,7 +51,7 @@ describe('Nav', () => {
     ['/workspace', true],
     ['/workspace/file/main-flow', true],
     ['/workspaces', false],
-    ['/config', false],
+    ['/settings', false],
   ])('marks the Workspace link as active on %s: %s', (path, isActive) => {
     render(
       <MemoryRouter initialEntries={[path]}>
@@ -60,6 +60,21 @@ describe('Nav', () => {
     );
 
     const link = screen.getByRole('link', { name: 'Workspace' });
+    expect(link.getAttribute('aria-current') === 'true').toBe(isActive);
+  });
+
+  it('renders the Settings link in the side nav', () => {
+    renderNav();
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+  });
+
+  it.each([
+    ['/settings', true],
+    ['/workspace', false],
+  ])('marks the Settings link as active on %s: %s', (path, isActive) => {
+    renderNav(path);
+
+    const link = screen.getByRole('link', { name: 'Settings' });
     expect(link.getAttribute('aria-current') === 'true').toBe(isActive);
   });
 

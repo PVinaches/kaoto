@@ -73,7 +73,7 @@ describe('SelectedRuntime', () => {
     });
 
     it('toggletip contains a link to the settings page', () => {
-      expect(screen.getByRole('link', { name: 'Go to Settings' })).toHaveAttribute('href', '/config');
+      expect(screen.getByRole('link', { name: 'Go to Settings' })).toHaveAttribute('href', '/settings');
     });
   });
 });

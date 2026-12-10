@@ -36,7 +36,7 @@ export const SelectedRuntime: FunctionComponent = () => {
         <ToggletipContent>
           <p>Catalog and version are read-only here. Change them in Settings.</p>
           <ToggletipActions>
-            <RouterLink to="/config" className="cds--link">
+            <RouterLink to="/settings" className="cds--link">
               Go to Settings
             </RouterLink>
           </ToggletipActions>

@@ -19,6 +19,7 @@ import { NavHeaderItems } from './NavHeaderItems';
 import { NavSideItems } from './NavSideItems';
 
 const WORKSPACE_PATH = '/workspace';
+const SETTINGS_PATH = '/settings';
 
 export const Nav = () => {
   const location = useLocation();
@@ -76,6 +77,14 @@ export const Nav = () => {
               onClick={closeNav}
             >
               Workspace
+            </HeaderMenuItem>
+            <HeaderMenuItem
+              as={RouterLink}
+              to={SETTINGS_PATH}
+              isActive={location.pathname === SETTINGS_PATH}
+              onClick={closeNav}
+            >
+              Settings
             </HeaderMenuItem>
             <NavHeaderItems routesInHeader={routesInHeader} currentPath={location.pathname} onNavigate={closeNav} />
           </HeaderSideNavItems>

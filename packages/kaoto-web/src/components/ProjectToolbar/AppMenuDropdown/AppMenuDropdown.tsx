@@ -28,7 +28,7 @@ export const AppMenuDropdown: FunctionComponent = () => {
           <MenuItem
             label="Settings"
             onClick={() => {
-              void navigate('/config');
+              void navigate('/settings');
             }}
           />
           <MenuItem
