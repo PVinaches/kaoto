@@ -2798,6 +2798,7 @@ __metadata:
     "@eslint/js": "npm:^9.10.0"
     "@ibm/plex": "npm:^6.4.1"
     "@kaoto/camel-catalog": "npm:^0.10.14"
+    "@kaoto/forms": "workspace:*"
     "@kaoto/kaoto": "workspace:*"
     "@monaco-editor/react": "npm:^4.7.0"
     "@patternfly/react-core": "npm:6.7.0"

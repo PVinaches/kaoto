@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "JSON Schema for Kaoto configuration",
+  "properties": {
+    "catalogUrl": {
+      "title": "Camel Catalog URL",
+      "description": "URL that points to the `index.json` file from the Kaoto Camel Catalog. Leave it empty to use the embedded catalog.",
+      "default": "<empty string>",
+      "type": "string",
+      "format": "uri"
+    },
+    "runtimeCatalogName": {
+      "title": "Integrations runtime version",
+      "description": "Integration runtime version. f.i. 'Camel Main 4.14.5', 'Camel Quarkus 3.15.0.redhat-00010' or 'Camel Spring Boot 4.14.5'",
+      "default": "<empty string>",
+      "type": "string"
+    },
+    "testingCatalogName": {
+      "title": "Testing runtime version",
+      "description": "Testing runtime version. f.i. 'Citrus 4.10.0'",
+      "default": "<empty string>",
+      "type": "string"
+    },
+    "nodeLabel": {
+      "title": "Node label to display in canvas",
+      "description": "Node label, which will be used for nodes in the canvas. Can be either `description` or `id`. If `description` is selected, it will be displayed only if it is available, otherwise `id` will be displayed by default.",
+      "default": "description",
+      "type": "string",
+      "enum": ["description", "id"]
+    },
+    "nodeToolbarTrigger": {
+      "title": "Open Node toolbar",
+      "description": "Choose when to open the Node toolbar. Can be either `onHover` or `onSelection`. If `onHover` is selected, the toolbar will be automatically open upon hovering a node, otherwise, it will be open when selecting a node",
+      "default": "onHover",
+      "type": "string",
+      "enum": ["onHover", "onSelection"]
+    },
+    "colorScheme": {
+      "title": "Color scheme",
+      "description": "Choose the color scheme for the UI. Can be either `auto`, `light`, or `dark`",
+      "default": "auto",
+      "type": "string",
+      "enum": ["auto", "light", "dark"]
+    },
+    "themeScheme": {
+      "title": "Theme style",
+      "description": "Choose the look of the UI, apart from its light or dark colors. Can be either `kaoto`, the Kaoto layer of floating cards and accents, or `carbon`, the plain IBM Carbon theme.",
+      "default": "kaoto",
+      "type": "string",
+      "enum": ["kaoto", "carbon"]
+    },
+    "canvasLayoutDirection": {
+      "title": "Canvas layout direction",
+      "description": "Choose the canvas layout behavior. `SelectInCanvas` lets users toggle layout via canvas buttons. `Horizontal` forces horizontal layout (buttons hidden). `Vertical` forces vertical layout (buttons hidden).",
+      "default": "SelectInCanvas",
+      "type": "string",
+      "enum": ["SelectInCanvas", "Horizontal", "Vertical"]
+    },
+    "rest": {
+      "title": "Rest configuration",
+      "description": "Rest related settings",
+      "type": "object",
+      "properties": {
+        "apicurioRegistryUrl": {
+          "title": "Apicurio Registry URL",
+          "description": "URL that points to Apicurio Registry.",
+          "default": "<empty string>",
+          "type": "string",
+          "format": "uri"
+        },
+        "customMediaTypes": {
+          "title": "Custom media types",
+          "description": "These values are available in Rest DSL Consumes/Produces fields. Add media type (e.g., application/vnd.api+json)",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

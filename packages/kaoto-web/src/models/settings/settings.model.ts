@@ -21,7 +21,7 @@ export type SettingsPatch = Partial<Omit<WebSettingsModel, 'rest'>> & { rest?: P
 
 /**
  * The names of the settings: the storage keeps one record per key. `settings.model.test.ts` holds the keys in step
- * with `DEFAULT_SETTINGS`.
+ * with `DEFAULT_SETTINGS` and with the properties of `assets/settings-schema.json`, the form of the settings page.
  */
 export const SETTINGS_KEYS = [
   'catalogUrl',

@@ -1,11 +1,34 @@
 import { CanvasLayoutDirection, ColorScheme, NodeLabelType, NodeToolbarTrigger } from '@kaoto/kaoto/models';
 import { describe, expect, it } from 'vitest';
 
+import settingsSchema from '../../assets/settings-schema.json';
 import { DEFAULT_SETTINGS, mergeSettings, SETTINGS_KEYS, withDefaultSettings } from './settings.model';
 
 describe('settings model', () => {
   it('lists every setting of the model', () => {
     expect([...SETTINGS_KEYS].sort()).toEqual(Object.keys(DEFAULT_SETTINGS).sort());
+  });
+
+  it('lists the settings of the schema of the settings form, and nothing else', () => {
+    expect(Object.keys(settingsSchema.properties).sort()).toEqual([...SETTINGS_KEYS].sort());
+    expect(Object.keys(settingsSchema.properties.rest.properties).sort()).toEqual(
+      Object.keys(DEFAULT_SETTINGS.rest).sort(),
+    );
+  });
+
+  /* The empty strings are written as `<empty string>` in the schema, so only the other defaults can be compared */
+  it('has the defaults that the schema of the settings form declares', () => {
+    const { rest: restSchema, ...fieldSchemas } = settingsSchema.properties;
+    const declaredDefaults = Object.entries({ ...fieldSchemas, ...restSchema.properties })
+      .filter(([, fieldSchema]) => fieldSchema.default !== '<empty string>')
+      .map(([key, fieldSchema]) => [key, fieldSchema.default]);
+    const { rest: restDefaults, ...fieldDefaults } = DEFAULT_SETTINGS;
+    const defaults: Record<string, unknown> = { ...fieldDefaults, ...restDefaults };
+
+    expect(declaredDefaults.length).toBeGreaterThan(0);
+    for (const [key, declaredDefault] of declaredDefaults) {
+      expect(defaults[key as string], key as string).toEqual(declaredDefault);
+    }
   });
 
   it('has the defaults of the editor settings, an empty catalog URL and the kaoto theme scheme', () => {

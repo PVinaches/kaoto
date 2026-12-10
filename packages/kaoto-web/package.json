@@ -32,6 +32,7 @@
     "@carbon/icons-react": "^11.89.0",
     "@carbon/react": "^1.120.0",
     "@ibm/plex": "^6.4.1",
+    "@kaoto/forms": "workspace:*",
     "@kaoto/kaoto": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
     "@patternfly/react-core": "6.7.0",
