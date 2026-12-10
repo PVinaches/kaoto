@@ -1,0 +1,135 @@
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/theme' as *;
+@use '../../styles/kaoto-theme' as kaoto;
+
+.cs--settings-form {
+  display: flex;
+  flex-direction: column;
+
+  // The gap above the form, which the scroll area leaves to it so that nothing scrolls past its filter field
+  margin-block-start: $spacing-05;
+
+  /*
+   * The fields of the form take the first field step of Carbon, which is the light one. `--cds-field` alone
+   * follows the nesting of the Carbon layers, and the form already sits in a layer of its own, so the fields would
+   * take the dark step by how deep they sit rather than by what they are.
+   */
+  #{kaoto.$field-wrappers} {
+    --cds-field: var(--cds-field-01);
+
+    // The menu of a select opens inside its field and takes the layer, so it has to follow the fill of the field
+    --cds-layer: var(--cds-layer-01);
+  }
+
+  /*
+   * A group of fields, f.i. the rest configuration, is a surface of its own with its fields on the next step, the
+   * way a group of the step form reads: the group is what lifts off the form, and its fields sit on the group.
+   */
+  .cds--tile {
+    /* stylelint-disable-next-line carbon/theme-layer-use -- the group takes the first layer however deep the form sits */
+    background-color: $layer-01;
+
+    #{kaoto.$field-wrappers} {
+      --cds-field: var(--cds-field-02);
+      --cds-layer: var(--cds-layer-02);
+    }
+  }
+
+  /*
+   * A floating card, like the form panel of the canvas: the card itself is the tint, and the fields are light on
+   * it, so that a field reads as the thing to fill in rather than the surface around it.
+   */
+  @include kaoto.kaoto-theme {
+    margin-block-start: $spacing-03;
+    border: 1px solid;
+    border-color: var(--cs-tint-strong);
+    border-radius: kaoto.$card-radius;
+    background-color: var(--cs-tint);
+
+    #{kaoto.$field-wrappers} {
+      @include kaoto.field-fill;
+
+      --cds-layer: var(--cs-field);
+    }
+
+    // The groups of fields, f.i. the rest configuration, are cards on the tint, as they are in the canvas panel
+    .cds--tile {
+      border: 1px solid;
+      border-color: var(--cs-tint-strong);
+      border-radius: kaoto.$card-radius;
+      background-color: var(--cs-surface);
+    }
+  }
+
+  // The light fields need the text, icons and menus of a light Carbon theme, whatever the colour scheme is
+  @include kaoto.kaoto-theme-dark {
+    #{kaoto.$field-wrappers} {
+      @include kaoto.light-field-zone;
+    }
+  }
+
+  /*
+   * The filter field of `@kaoto/forms` sticks to the top of the page while the fields scroll under it, so its band
+   * has to cover the card from edge to edge and carry the surface of the card: the inset the body pays would
+   * otherwise leave a strip at each side for the fields to show through. Its top corners follow the card, as the
+   * ones of the footer do, since it sits at the very top of the card while the page is not scrolled.
+   */
+  .kaoto-form-toolbar {
+    // The band hides the fields passing under it, so it carries the same surface as the footer at the other end
+    --kaoto-form-toolbar-background: #{$background};
+
+    @include kaoto.kaoto-theme {
+      --kaoto-form-toolbar-background: var(--cs-tint);
+
+      margin-inline: -$spacing-06;
+      padding-inline: $spacing-06;
+      border-start-start-radius: calc(#{kaoto.$card-radius} - 1px);
+      border-start-end-radius: calc(#{kaoto.$card-radius} - 1px);
+    }
+  }
+
+  /*
+   * The page is what scrolls, not the form: the menus of the select fields are rendered inside the form, so a box
+   * that scrolls on its own would cut off the menu of a field sitting at its lower edge. The gap below the last
+   * field is the one of the footer, so the two together stay the space of one gap rather than of two.
+   */
+  &__body {
+    padding-block-end: $spacing-05;
+
+    // The inline inset the card owes its content, so the fields line up with the title of the page header
+    @include kaoto.kaoto-theme {
+      padding-inline: $spacing-06;
+    }
+  }
+
+  /*
+   * The Save button follows the page, so it stays in reach however long the form is. It sticks to the bottom of
+   * the content area and keeps the background of the form, so the fields scroll underneath it.
+   */
+  &__footer {
+    display: flex;
+    gap: $spacing-03;
+    position: sticky;
+    inset-block-end: 0;
+    padding-block: $spacing-05;
+    background-color: $background;
+
+    /*
+     * The inset only exists in the Kaoto theme, where the card pays it; in the plain Carbon theme the page pays it
+     * instead, so an inset here would push the Save button out of line with the fields. Keep this rule out of a
+     * selector list: the mixin interpolates `&`, and a list would leave the second selector unscoped.
+     */
+    @include kaoto.kaoto-theme {
+      padding-inline: $spacing-06;
+      background-color: var(--cs-tint);
+      border-end-start-radius: calc(#{kaoto.$card-radius} - 1px);
+      border-end-end-radius: calc(#{kaoto.$card-radius} - 1px);
+    }
+  }
+
+  &__notification {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin-block-end: $spacing-06;
+  }
+}

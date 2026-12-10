@@ -7,6 +7,10 @@
 $card-radius: 8px;
 $control-radius: 4px;
 
+/// The wrappers of the Carbon fields in a form, for the rules that only the fields should take: other parts of a
+/// form use the field tokens too, f.i. the notifications.
+$field-wrappers: ':is(.cds--text-input__field-outer-wrapper, .cds--text-area__wrapper, .cds--number__input-wrapper, .cds--list-box__wrapper, .cds--search, .c4p--edit-in-place)';
+
 /// Rules that only apply in the Kaoto theme; include it inside the rule it refines
 @mixin kaoto-theme {
   @at-root :root[data-theme-style='kaoto'] #{&} {

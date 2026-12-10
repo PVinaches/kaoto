@@ -4,9 +4,6 @@
 @use '@carbon/react/scss/spacing' as *;
 @use 'kaoto-theme' as kaoto;
 
-// The wrappers of the Carbon fields in the form
-$fields: ':is(.cds--text-input__field-outer-wrapper, .cds--text-area__wrapper, .cds--number__input-wrapper, .cds--list-box__wrapper, .cds--search, .c4p--edit-in-place)';
-
 .cs--integration-shell {
   @include kaoto.kaoto-theme {
     // The canvas
@@ -38,7 +35,7 @@ $fields: ':is(.cds--text-input__field-outer-wrapper, .cds--text-area__wrapper, .
     }
 
     // Only the fields change their fill; other parts of the form use the field tokens too (e.g. the notifications)
-    .canvas-sidebar #{$fields} {
+    .canvas-sidebar #{kaoto.$field-wrappers} {
       @include kaoto.field-fill;
     }
 
@@ -88,7 +85,7 @@ $fields: ':is(.cds--text-input__field-outer-wrapper, .cds--text-area__wrapper, .
   }
 
   @include kaoto.kaoto-theme-dark {
-    .canvas-sidebar #{$fields} {
+    .canvas-sidebar #{kaoto.$field-wrappers} {
       @include kaoto.light-field-zone;
     }
 

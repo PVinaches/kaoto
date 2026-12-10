@@ -1,0 +1,25 @@
+@use '@carbon/react/scss/spacing' as *;
+@use '../../styles/kaoto-theme' as kaoto;
+
+/*
+ * The inset of the form. In the plain Carbon theme the form lines up with the title of the page header, which
+ * Carbon indents by $spacing-07. In the Kaoto theme the form is a card floating on the page background, so the page
+ * leaves it the same gap the panels of the workspace have and the card pays the rest of the inset itself.
+ */
+.cs--settings-page__body {
+  padding-inline: $spacing-07;
+  padding-block-end: $spacing-05;
+
+  @include kaoto.kaoto-theme {
+    padding-inline: $spacing-03;
+    padding-block-end: $spacing-03;
+  }
+}
+
+/*
+ * The gap above the form belongs to the form, which pays it as a margin, not to the scroll area. A gap paid here
+ * would sit above the sticky filter field of the form, and the fields would show through it as they scroll past.
+ */
+.cs--settings-page .cs--page-layout__content {
+  padding-block-start: 0;
+}
