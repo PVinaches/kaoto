@@ -38,10 +38,12 @@ const renderWithContext = (fileId = 'main-flow', viewMode: ViewMode = 'design', 
       value={{
         breadcrumbItems: [],
         current: '',
+        pageTitle: '',
         viewMode,
         setViewMode: mockSetViewMode,
         setBreadcrumbItems: mockSetBreadcrumbItems,
         setCurrent: mockSetCurrent,
+        setPageTitle: () => {},
       }}
     >
       <MemoryRouter initialEntries={[urlOf(fileId)]}>

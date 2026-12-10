@@ -1,5 +1,6 @@
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/type' as *;
 @use '../../styles/kaoto-theme' as kaoto;
 
 .cs--nav__logo {
@@ -101,6 +102,24 @@ body:has(.cs--project-toolbar) .cds--side-nav.cds--side-nav--expanded {
 // breadcrumb can grow to fill the available width.
 .cds--header__global {
   flex: 0 0 auto;
+}
+
+// The name of the page, in the middle of the header bar, where a project page shows the trail of the open file.
+// Plain text rather than a breadcrumb: there is nowhere to go up to from here. It clips with an ellipsis when the
+// window is too narrow, and its line box is the full height of the bar, so it centres without growing it.
+.cs--nav__page-title {
+  @include type-style('body-compact-01');
+
+  flex: 1 1 0%;
+  min-inline-size: 0;
+  margin: 0;
+  color: $text-primary;
+  /* stylelint-disable-next-line carbon/type-use -- the line box is the height of the header bar, not a type size */
+  line-height: $spacing-09; // 48px = Carbon header height
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // Breadcrumb in the Carbon Header bar — stretches between logo and GlobalBar,

@@ -13,12 +13,22 @@ import { indexedDbSettingsAdapter } from '../services/settings/indexed-db-settin
 export const RootLayout = () => {
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbLink[]>([]);
   const [current, setCurrent] = useState('');
+  const [pageTitle, setPageTitle] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('design');
 
   const ctxValue = useMemo(
-    () => ({ breadcrumbItems, current, viewMode, setViewMode, setBreadcrumbItems, setCurrent }),
-    // setViewMode / setBreadcrumbItems / setCurrent are stable (useState setters never change identity)
-    [breadcrumbItems, current, viewMode],
+    () => ({
+      breadcrumbItems,
+      current,
+      pageTitle,
+      viewMode,
+      setViewMode,
+      setBreadcrumbItems,
+      setCurrent,
+      setPageTitle,
+    }),
+    // setViewMode / setBreadcrumbItems / setCurrent / setPageTitle are stable (useState setters never change identity)
+    [breadcrumbItems, current, pageTitle, viewMode],
   );
 
   return (

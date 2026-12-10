@@ -55,10 +55,12 @@ describe('ProjectToolbar', () => {
         () => ({
           breadcrumbItems: [],
           current,
+          pageTitle: '',
           viewMode,
           setViewMode,
           setBreadcrumbItems: () => {},
           setCurrent: () => {},
+          setPageTitle: () => {},
         }),
         [current, viewMode],
       );

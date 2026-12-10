@@ -26,6 +26,8 @@ export const Nav = () => {
   const integrationHeader = useIntegrationHeader();
 
   const isIntegrationActive = !!integrationHeader?.current;
+  // A page names itself in the middle of the bar only while no file is open, which has the trail of the file there
+  const pageTitle = isIntegrationActive ? '' : (integrationHeader?.pageTitle ?? '');
 
   const toggleNav = (): void => {
     setIsSideNavExpanded((isExpanded) => !isExpanded);
@@ -54,6 +56,12 @@ export const Nav = () => {
           <div className="cs--nav__breadcrumb" data-testid="nav-breadcrumb">
             <Breadcrumbs items={integrationHeader.breadcrumbItems} current={integrationHeader.current} />
           </div>
+        )}
+
+        {pageTitle !== '' && (
+          <h1 className="cs--nav__page-title" data-testid="nav-page-title">
+            {pageTitle}
+          </h1>
         )}
 
         <HeaderGlobalBar />

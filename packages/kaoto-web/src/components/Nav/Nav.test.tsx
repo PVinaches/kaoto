@@ -77,17 +77,20 @@ describe('Nav', () => {
     expect(screen.queryByTestId('nav-breadcrumb')).not.toBeInTheDocument();
   });
 
-  it('renders the breadcrumb of the active integration', () => {
+  const renderNavWithHeader = (header: { current?: string; pageTitle?: string }) =>
     render(
       <MemoryRouter>
         <IntegrationHeaderContext.Provider
           value={{
             breadcrumbItems: [{ label: 'routes', href: '/workspace' }],
-            current: 'my-flow',
+            current: '',
+            pageTitle: '',
             viewMode: 'design',
             setViewMode: () => {},
             setBreadcrumbItems: () => {},
             setCurrent: () => {},
+            setPageTitle: () => {},
+            ...header,
           }}
         >
           <Nav />
@@ -95,7 +98,32 @@ describe('Nav', () => {
       </MemoryRouter>,
     );
 
+  it('renders the breadcrumb of the active integration', () => {
+    renderNavWithHeader({ current: 'my-flow' });
+
     expect(screen.getByTestId('nav-breadcrumb')).toHaveTextContent('routes');
     expect(screen.getByTestId('nav-breadcrumb')).toHaveTextContent('my-flow');
+  });
+
+  it('does not name the page without a page title', () => {
+    renderNav();
+
+    expect(screen.queryByTestId('nav-page-title')).not.toBeInTheDocument();
+  });
+
+  it('names the page in the middle of the bar as its heading', () => {
+    renderNavWithHeader({ pageTitle: 'Settings' });
+
+    expect(screen.getByTestId('nav-page-title')).toHaveTextContent('Settings');
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.queryByTestId('nav-breadcrumb')).not.toBeInTheDocument();
+  });
+
+  /* The trail of the open file takes the middle of the bar, so a page title left behind cannot double up with it */
+  it('shows the trail of the open file rather than the page title', () => {
+    renderNavWithHeader({ current: 'my-flow', pageTitle: 'Settings' });
+
+    expect(screen.getByTestId('nav-breadcrumb')).toHaveTextContent('my-flow');
+    expect(screen.queryByTestId('nav-page-title')).not.toBeInTheDocument();
   });
 });
