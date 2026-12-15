@@ -14,10 +14,25 @@
  * limitations under the License.
  */
 
+import { compare, validate } from 'compare-versions';
+
 export function normalizeVersionForSemver(version: string): string {
 	return version.replace(/\.redhat-\d+$/, '');
 }
 
 export function isRedHatBuild(version: string): boolean {
 	return version.includes('.redhat-');
+}
+
+/**
+ * Returns `version` when it is at least `minVersion` (ignoring any `.redhat-*` suffix), otherwise `minVersion`.
+ * Used so Camel Launcher `test` commands never run on launchers older than 4.22 (which delegate to the broken JBang
+ * `CitrusJBang.java` shim instead of running Citrus natively), while keeping `4.22.1.redhat-*` launchers as-is.
+ */
+export function getLauncherVersionAtLeast(version: string, minVersion: string): string {
+	const normalized = normalizeVersionForSemver(version);
+	if (!validate(normalized) || !validate(minVersion)) {
+		return minVersion;
+	}
+	return compare(normalized, minVersion, '>=') ? version : minVersion;
 }
