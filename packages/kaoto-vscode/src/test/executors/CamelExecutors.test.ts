@@ -1,11 +1,13 @@
 import { assert } from 'chai';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import * as vscode from 'vscode';
+import { CatalogLibraryEntry } from '@kaoto/camel-catalog/types';
 import { JBangExecutor } from '../../executors/JBangExecutor';
 import { CamelLauncherExecutor } from '../../executors/CamelLauncherExecutor';
 import { KaotoCatalogService } from '../../services/KaotoCatalogService';
-import * as path from 'path';
-import * as fs from 'fs';
-import * as os from 'os';
-import { initializeKaotoCatalogService } from '../utils/TestSetup';
+import { initializeKaotoCatalogService, preserveKaotoCatalogServiceInstance } from '../utils/TestSetup';
 import { SPRING_BOOT_CATALOGS } from '../utils/SpringBootCatalogs';
 
 suite('Executor Implementation Tests', () => {
@@ -49,9 +51,15 @@ suite('Executor Implementation Tests', () => {
 
 		suite('Spring Boot system properties', () => {
 			let catalogService: KaotoCatalogService;
+			let restoreCatalogServiceInstance: () => void;
 
 			suiteSetup(async () => {
+				restoreCatalogServiceInstance = preserveKaotoCatalogServiceInstance();
 				catalogService = await initializeKaotoCatalogService();
+			});
+
+			suiteTeardown(() => {
+				restoreCatalogServiceInstance();
 			});
 
 			for (const { name, catalog, camelSpringBootVersion } of SPRING_BOOT_CATALOGS) {
@@ -132,6 +140,30 @@ suite('Executor Implementation Tests', () => {
 		let executor: CamelLauncherExecutor;
 		let testDir: string;
 		let testLauncherPath: string;
+		let catalogService: KaotoCatalogService;
+		let restoreCatalogServiceInstance: () => void;
+		const restores: (() => void)[] = [];
+
+		const stub = (target: object, key: string, value: unknown) => {
+			const original = (target as Record<string, unknown>)[key];
+			Object.defineProperty(target, key, { value, configurable: true });
+			restores.push(() => Object.defineProperty(target, key, { value: original, configurable: true }));
+		};
+
+		const findCatalog = (name: string): CatalogLibraryEntry => {
+			const found = catalogService.getCatalogs().find((entry) => entry.name === name);
+			assert.isDefined(found, `Expected bundled catalog "${name}" to exist`);
+			return found!;
+		};
+
+		suiteSetup(async () => {
+			restoreCatalogServiceInstance = preserveKaotoCatalogServiceInstance();
+			catalogService = await initializeKaotoCatalogService();
+		});
+
+		suiteTeardown(() => {
+			restoreCatalogServiceInstance();
+		});
 
 		setup(() => {
 			// Create a mock launcher executable for testing
@@ -154,6 +186,9 @@ suite('Executor Implementation Tests', () => {
 		});
 
 		teardown(() => {
+			while (restores.length > 0) {
+				restores.pop()!();
+			}
 			// Cleanup test launcher
 			fs.rmSync(testDir, { recursive: true, force: true });
 		});
@@ -286,6 +321,132 @@ suite('Executor Implementation Tests', () => {
 			} catch (error) {
 				assert.include((error as Error).message, 'not available');
 			}
+		});
+
+		suite('Runtime system properties', () => {
+			test('passes Red Hat Quarkus system properties before -jar using frameworkVersion', async () => {
+				const redHatQuarkus = findCatalog('Camel Quarkus 3.33.0.redhat-00011');
+				stub(catalogService, 'getSelectedIntegrationCatalog', async () => redHatQuarkus);
+
+				const result = await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+
+				assert.equal(result.execution.command, 'java');
+				assert.deepEqual(result.execution.args, [
+					{ value: '-Dcamel.jbang.quarkusVersion=3.33.4.redhat-00003', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkusGroupId=com.redhat.quarkus.platform', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkus.platform.url=https://registry.quarkus.redhat.com/client/platforms', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkusExtensionRegistryBaseUri=https://registry.quarkus.redhat.com/', quoting: vscode.ShellQuoting.Strong },
+					'-jar',
+					{ value: testLauncherPath, quoting: vscode.ShellQuoting.Strong },
+					'run',
+					'route.camel.yaml',
+				]);
+			});
+
+			test('passes only quarkusVersion before -jar for a community Quarkus catalog', async () => {
+				const communityQuarkus = findCatalog('Camel Quarkus 3.33.3');
+				stub(catalogService, 'getSelectedIntegrationCatalog', async () => communityQuarkus);
+
+				const result = await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+
+				assert.equal(result.execution.command, 'java');
+				assert.deepEqual(result.execution.args, [
+					{ value: '-Dcamel.jbang.quarkusVersion=3.33.4', quoting: vscode.ShellQuoting.Strong },
+					'-jar',
+					{ value: testLauncherPath, quoting: vscode.ShellQuoting.Strong },
+					'run',
+					'route.camel.yaml',
+				]);
+			});
+
+			for (const { name, catalog, camelSpringBootVersion } of SPRING_BOOT_CATALOGS) {
+				test(`passes Spring Boot system properties before -jar for ${name}`, async () => {
+					stub(catalogService, 'getSelectedIntegrationCatalog', async () => catalog);
+
+					const result = await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+
+					assert.equal(result.execution.command, 'java');
+					assert.deepEqual(result.execution.args, [
+						{ value: `-Dcamel.jbang.camelSpringBootVersion=${camelSpringBootVersion}`, quoting: vscode.ShellQuoting.Strong },
+						{ value: `-Dcamel.jbang.springBootVersion=${catalog.frameworkVersion}`, quoting: vscode.ShellQuoting.Strong },
+						'-jar',
+						{ value: testLauncherPath, quoting: vscode.ShellQuoting.Strong },
+						'run',
+						'route.camel.yaml',
+					]);
+				});
+			}
+
+			test('passes no runtime system properties for a Camel Main catalog', async () => {
+				const camelMain = findCatalog('Camel Main 4.18.4');
+				stub(catalogService, 'getSelectedIntegrationCatalog', async () => camelMain);
+
+				const result = await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+
+				assert.equal(result.execution.command, 'java');
+				assert.deepEqual(result.execution.args, ['-jar', { value: testLauncherPath, quoting: vscode.ShellQuoting.Strong }, 'run', 'route.camel.yaml']);
+			});
+
+			test('passes no runtime system properties when no catalog is selected', async () => {
+				stub(catalogService, 'getSelectedIntegrationCatalog', async () => undefined);
+
+				const result = await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+
+				assert.equal(result.execution.command, 'java');
+				assert.deepEqual(result.execution.args, ['-jar', { value: testLauncherPath, quoting: vscode.ShellQuoting.Strong }, 'run', 'route.camel.yaml']);
+			});
+
+			test('passes Red Hat Quarkus system properties before -jar for export commands too', async () => {
+				const redHatQuarkus = findCatalog('Camel Quarkus 3.33.0.redhat-00011');
+				stub(catalogService, 'getSelectedIntegrationCatalog', async () => redHatQuarkus);
+
+				const result = await executor.execute('export', ['--runtime=quarkus'], { cwd: testDir });
+
+				assert.equal(result.execution.command, 'java');
+				assert.deepEqual(result.execution.args, [
+					{ value: '-Dcamel.jbang.quarkusVersion=3.33.4.redhat-00003', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkusGroupId=com.redhat.quarkus.platform', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkus.platform.url=https://registry.quarkus.redhat.com/client/platforms', quoting: vscode.ShellQuoting.Strong },
+					{ value: '-Dcamel.jbang.quarkusExtensionRegistryBaseUri=https://registry.quarkus.redhat.com/', quoting: vscode.ShellQuoting.Strong },
+					'-jar',
+					{ value: testLauncherPath, quoting: vscode.ShellQuoting.Strong },
+					'export',
+					'--runtime=quarkus',
+				]);
+			});
+
+			test('resolves catalog using cwd when provided and undefined when omitted', async () => {
+				const receivedUris: (vscode.Uri | undefined)[] = [];
+				stub(catalogService, 'getSelectedIntegrationCatalog', async (uri?: vscode.Uri) => {
+					receivedUris.push(uri);
+					return undefined;
+				});
+
+				await executor.execute('run', ['route.camel.yaml'], { cwd: testDir });
+				await executor.execute('run', ['route.camel.yaml']);
+
+				assert.equal(receivedUris[0]?.fsPath, vscode.Uri.file(testDir).fsPath);
+				assert.isUndefined(receivedUris[1]);
+			});
+
+			test('matches JBangExecutor runtime system properties across runtimes', () => {
+				const jbangExecutor = new JBangExecutor({ type: 'jbang', version: '4.18.0' });
+				const catalogs = [
+					findCatalog('Camel Quarkus 3.33.0.redhat-00011'),
+					findCatalog('Camel Quarkus 3.33.3'),
+					SPRING_BOOT_CATALOGS[0].catalog,
+					SPRING_BOOT_CATALOGS[2].catalog,
+					findCatalog('Camel Main 4.18.4'),
+				];
+
+				for (const catalog of catalogs) {
+					assert.deepEqual(
+						executor['getRuntimeSystemProperties'](catalogService, catalog),
+						jbangExecutor['getRuntimeSystemProperties'](catalogService, catalog),
+						`Mismatch for catalog ${catalog.name}`,
+					);
+				}
+			});
 		});
 	});
 });
